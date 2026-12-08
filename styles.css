@@ -370,6 +370,164 @@ h1 {
 .p-leaves .pi svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .p-glow .pi { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,215,.95) 0, rgba(255,214,90,.5) 35%, transparent 70%); }
 
+/* ============ Neuer Aufbau: Ansichten, Fahrten, Leiste unten ============ */
+[hidden] { display: none !important; }
+.app { padding-bottom: calc(env(safe-area-inset-bottom) + 112px); }
+
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 6px 10px; }
+.sec-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.sec-head .text-btn { font-size: 15px; padding: 4px 2px; }
+
+.gps-hint {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; margin-bottom: 12px; border-radius: 20px; color: var(--early);
+}
+.gps-hint svg { width: 22px; height: 22px; flex-shrink: 0; }
+.gps-hint b { display: block; font-size: 15px; font-weight: 650; }
+.gps-hint small { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 1px; }
+
+.trips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.trip { padding: 14px 16px 12px; border-radius: 26px; cursor: pointer; transition: transform .2s; }
+.trip:active { transform: scale(.98); }
+.trips.editing .trip:active { transform: none; }
+.trip-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.trip-route {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  font-size: 15px; font-weight: 650; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.trip-route svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .7; }
+.trip-dist { font-size: 12.5px; font-weight: 600; color: var(--text-3); white-space: nowrap; }
+.trip.near .trip-dist { color: var(--ok); }
+.trip-del {
+  display: none; width: 28px; height: 28px; border-radius: 50%; place-items: center; flex-shrink: 0;
+  background: color-mix(in srgb, var(--very-late) 16%, transparent); color: var(--very-late);
+}
+.trip-del svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.trips.editing .trip-del { display: grid; }
+.trips.editing .trip-dist { display: none; }
+
+.trip-main { display: flex; align-items: center; gap: 12px; min-height: 58px; margin-top: 6px; }
+.badge.sm { width: 42px; height: 42px; border-radius: 14px; font-size: 18px; }
+.badge.sm.long { font-size: 14px; }
+.trip-count { display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+.trip-count .big { font-size: 40px; font-weight: 780; line-height: 1; letter-spacing: -.03em; }
+.trip-count .unit { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.trip-count.soon .big, .trip-count.now .big { color: var(--ok); }
+.trip-count.now .big { font-size: 30px; animation: blink 1.2s ease-in-out infinite; }
+.trip-count.delayed .big { color: var(--late); }
+.trip-count.far .big { font-size: 28px; }
+.trip-next { margin-left: auto; text-align: right; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; line-height: 1.45; }
+.trip-next span { display: block; white-space: nowrap; }
+.trip-next .arr { font-weight: 650; color: var(--early); }
+.trip-msg { margin: 0; font-size: 14.5px; color: var(--text-2); line-height: 1.4; }
+
+/* Mini-Bus fährt zur Haltestelle */
+.track { position: relative; height: 22px; margin-top: 8px; }
+.track-line { position: absolute; left: 0; right: 9px; top: 15px; height: 3px; border-radius: 2px; background: var(--inset-bg); }
+.track-line::after {
+  content: ""; position: absolute; inset: 0; border-radius: 2px; opacity: .5;
+  background: repeating-linear-gradient(90deg, var(--text-3) 0 6px, transparent 6px 14px);
+}
+.track-stop {
+  position: absolute; right: 0; top: 9px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--chip-active); border: 3px solid var(--early);
+}
+.mini-bus { position: absolute; top: 0; left: 0; width: 34px; height: 21px; transition: left 1s linear; }
+.mini-bus svg { width: 34px; height: 21px; display: block; stroke: none; filter: drop-shadow(0 2px 3px rgba(20,30,60,.25)); }
+.trip.idle .mini-bus { opacity: 0; }
+.trip.arrived .mini-bus { animation: hop 0.7s ease-in-out infinite; }
+.trip.arrived .track-stop { border-color: var(--ok); }
+@keyframes hop { 50% { transform: translateY(-3px); } }
+
+.add-trip {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  margin-top: 12px; height: 52px; border-radius: 22px; font-size: 16px; font-weight: 650; color: var(--early);
+  transition: transform .2s;
+}
+.add-trip:active { transform: scale(.97); }
+.add-trip svg { width: 19px; height: 19px; stroke-width: 2.4; }
+
+/* Leiste unten */
+.tabbar {
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  width: min(calc(100% - 28px), 420px); height: 66px; padding: 6px; border-radius: 33px;
+  display: flex; gap: 4px;
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border-radius: 27px; font-size: 11.5px; font-weight: 650; color: var(--text-2);
+  transition: background .3s, color .3s, transform .15s;
+}
+.tab:active { transform: scale(.94); }
+.tab svg { width: 23px; height: 23px; }
+.tab.on { background: var(--chip-active); color: var(--early); box-shadow: 0 2px 10px rgba(30,40,90,.10); }
+
+/* Haltestelle: Kopf */
+.pill-btn {
+  height: 44px; padding: 0 15px; border-radius: 22px; display: inline-flex; align-items: center; gap: 7px;
+  font-size: 15px; font-weight: 650; transition: transform .2s;
+}
+.pill-btn:active { transform: scale(.94); }
+.pill-btn svg { width: 19px; height: 19px; }
+.pill-btn.on { color: var(--early); }
+.count-dot {
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: inline-grid; place-items: center;
+  background: var(--early); color: #fff; font-size: 12px; font-weight: 700;
+}
+.status { cursor: pointer; }
+.status.loading .live-dot { animation: pulse .7s infinite; }
+
+.active-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 2px 12px; }
+.active-filters:empty { display: none; }
+.af {
+  height: 32px; padding: 0 8px 0 12px; border-radius: 16px; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 14px; font-weight: 650; color: #fff; background: var(--early);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--early) 30%, transparent);
+}
+.af.line { background: hsl(var(--h) 78% 50%); box-shadow: 0 4px 12px hsl(var(--h) 78% 45% / .3); }
+.af svg { width: 13px; height: 13px; stroke-width: 3; opacity: .85; }
+.filters .via-label:first-child { margin-top: 0; }
+
+/* Schlanke Abfahrten: Details erst beim Antippen */
+.list { gap: 8px; }
+.dep { padding: 11px 16px 11px 12px; gap: 12px; border-radius: 22px; cursor: pointer; }
+.dep .badge { width: 44px; height: 44px; border-radius: 14px; font-size: 19px; }
+.dep .badge.long { font-size: 15px; }
+.dest-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dest-row .dest { min-width: 0; }
+.dest-row .tag { flex-shrink: 0; }
+.details {
+  display: none; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px;
+  font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.details s { color: var(--text-3); }
+.details b { font-weight: 650; color: var(--text); }
+.dep.open .details { display: flex; }
+.dep.open .dest-row .tag { display: none; }
+.dep .count .big { font-size: 24px; }
+.skeleton { height: 66px; border-radius: 22px; }
+
+/* Such-Sheet: Zusätze */
+.sheet-step { margin: 0 4px 10px; font-size: 20px; font-weight: 720; letter-spacing: -.01em; line-height: 1.25; }
+.sheet-step b { display: block; font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--early); margin-bottom: 2px; }
+#sheetExtra { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+#sheetExtra:empty { display: none; }
+.result.wide { width: 100%; text-align: left; }
+.result.wide .r-name { display: block; }
+.r-ico.accent { background: var(--early) !important; color: #fff !important; }
+
+.toast {
+  position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px);
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: min(calc(100% - 40px), 380px); padding: 12px 18px; border-radius: 20px;
+  font-size: 14.5px; font-weight: 600; text-align: center; line-height: 1.35;
+  transition: opacity .3s, transform .35s cubic-bezier(.2,1.2,.4,1);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.footnote { margin-top: 26px; }
+
 /* ============ Lebendiger Hintergrund (scene.js) ============ */
 .blobs { position: absolute; inset: -40px; will-change: transform; }
 .layer { position: absolute; inset: 0; pointer-events: none; }

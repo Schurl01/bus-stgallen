@@ -362,12 +362,22 @@ window.Scene = (() => {
   async function loadWeather() {
     if (!cfg.weather && !cfg.daytime) return;
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=weather_code,is_day&daily=sunrise,sunset&timezone=Europe%2FZurich&forecast_days=1`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=weather_code,is_day,temperature_2m&daily=sunrise,sunset&timezone=Europe%2FZurich&forecast_days=1`;
       const j = await (await fetch(url)).json();
       const toH = (s) => { const [h, m] = s.split('T')[1].split(':'); return +h + (+m) / 60; };
-      weather = { code: j.current.weather_code, sunrise: toH(j.daily.sunrise[0]), sunset: toH(j.daily.sunset[0]) };
+      weather = { code: j.current.weather_code, temp: j.current.temperature_2m, sunrise: toH(j.daily.sunrise[0]), sunset: toH(j.daily.sunset[0]) };
     } catch { /* ohne Wetter weiter */ }
     update();
+    listeners.forEach((fn) => fn(getWeather()));
+  }
+  const listeners = [];
+  const WEATHER_TEXT = { clear: 'sonnig', cloudy: 'bewölkt', fog: 'Nebel', rain: 'Regen', snow: 'Schnee', storm: 'Gewitter' };
+  function getWeather() {
+    if (!weather) return null;
+    const c = weather.code;
+    const kind = c <= 1 ? 'clear' : c <= 3 ? 'cloudy' : c === 45 || c === 48 ? 'fog'
+      : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : c >= 51 ? 'rain' : 'cloudy';
+    return { temp: Math.round(weather.temp), text: WEATHER_TEXT[kind], phase: phase() };
   }
 
   /* ---------- Schalter im Hintergrund-Menü ---------- */
@@ -428,5 +438,7 @@ window.Scene = (() => {
     setTheme(id, fx) { theme = { id, fx }; update(); },
     departure,
     renderSettings,
+    getWeather,
+    onWeather(fn) { listeners.push(fn); if (weather) fn(getWeather()); },
   };
 })();
