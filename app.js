@@ -223,7 +223,25 @@
      ====================================================================== */
   const tripId = (t) => `${t.from.id}>${t.to.id}`;
   let editing = false;
-  const BUS_SVG = '<svg viewBox="0 0 32 20"><rect x="1" y="2" width="30" height="13" rx="4" fill="hsl(var(--h) 80% 54%)"/><rect x="4" y="4.500" width="6" height="5" rx="1.200" fill="#fff" opacity=".9"/><rect x="11.500" y="4.500" width="6" height="5" rx="1.200" fill="#fff" opacity=".9"/><rect x="19" y="4.500" width="8.500" height="5" rx="1.200" fill="#fff" opacity=".9"/><circle cx="9" cy="15.500" r="3" fill="#26304a"/><circle cx="23" cy="15.500" r="3" fill="#26304a"/><circle cx="9" cy="15.500" r="1.100" fill="#cfd6e6"/><circle cx="23" cy="15.500" r="1.100" fill="#cfd6e6"/></svg>';
+  // Gezeichneter Doppelgelenk-Trolleybus nach Joels Referenzbild (weiss, dunkles Fensterband, rotes Band, Stromabnehmer)
+  const BUS_SVG = '<svg viewBox="0 0 88 26">'
+    + '<g stroke="#9a9ca3" stroke-width=".7" stroke-linecap="round"><path d="M16.500 5.600L8 1M19.500 5.600L11 1M7.200 1h1.600M10.200 1h1.600"/></g>'
+    + '<g fill="#e9ebef" stroke="#c3c8d2" stroke-width=".3"><rect x="14.500" y="5.200" width="6" height="1.200" rx=".4"/><rect x="28" y="5" width="8" height="1.400" rx=".6"/><rect x="45" y="5" width="10" height="1.400" rx=".6"/><rect x="54" y="4.300" width="14" height="2.100" rx=".9"/></g>'
+    + '<path d="M3.500 6.300H80q5.200 0 6 5l1 7.700q.2 2-1.800 2H1V8.800q0-2.500 2.500-2.500z" fill="#fff" stroke="#b9c2d4" stroke-width=".5"/>'
+    + '<rect x="1.250" y="9.300" width="78" height="6.300" fill="#23262e"/>'
+    + '<rect x="1.250" y="15.600" width="78" height="1.700" fill="#e1251b"/>'
+    + '<g fill="#3a3f4b"><rect x="7.800" y="9.300" width="5.300" height="11.200"/><rect x="33.200" y="9.300" width="4.800" height="11.200"/><rect x="53.700" y="9.300" width="5" height="11.200"/><rect x="71" y="9.300" width="5.500" height="11.200"/></g>'
+    + '<path d="M10.450 9.300v11.200M35.600 9.300v11.200M56.200 9.300v11.200M73.750 9.300v11.200M4.500 9.300v6.300M28.500 9.300v6.300M48 9.300v6.300M64.500 9.300v6.300" stroke="#23262e" stroke-width=".45"/>'
+    + '<g fill="#8e9096"><rect x="20.500" y="6.300" width="4.500" height="14.700"/><rect x="38.500" y="6.300" width="4.500" height="14.700"/></g>'
+    + '<path d="M21.600 6.300v14.700M22.750 6.300v14.700M23.900 6.300v14.700M39.600 6.300v14.700M40.750 6.300v14.700M41.900 6.300v14.700" stroke="#b4b6bb" stroke-width=".4"/>'
+    + '<path d="M79 7.300h3.200q3 0 3.700 4l.8 5.400H79z" fill="#23262e"/><path d="M80.300 9.600h3.900l.9 5.600h-4.800z" fill="#3a3f4b"/>'
+    + '<rect x="80" y="7.900" width="4.200" height="1.100" rx=".5" fill="hsl(var(--h) 90% 60%)"/>'
+    + '<path d="M79.300 17q4 2.300 7.600-.1l.15 1.300q-3.800 2.500-7.750.6z" fill="#e1251b"/>'
+    + '<circle cx="80.600" cy="19.300" r=".45" fill="#fff"/><circle cx="81.900" cy="19.700" r=".45" fill="#fff"/><rect x="1.100" y="13.800" width=".7" height="1.500" fill="#e1251b"/>'
+    + '<g fill="#f08a24"><rect x="5" y="18.500" width="1.100" height=".6"/><rect x="30" y="18.500" width="1.100" height=".6"/><rect x="61.500" y="18.500" width="1.100" height=".6"/></g>'
+    + '<rect x="49.500" y="18.500" width="3.300" height=".6" rx=".3" fill="#9a9ca3"/><rect x="53" y="18.500" width="1.800" height=".6" rx=".3" fill="#e1251b"/>'
+    + '<g fill="#23262e"><circle cx="16.700" cy="21.300" r="3.100"/><circle cx="46.700" cy="21.300" r="3.100"/><circle cx="66.700" cy="21.300" r="3.100"/><circle cx="80.800" cy="21.600" r="2.700"/></g>'
+    + '<g fill="#b9bcc2"><circle cx="16.700" cy="21.300" r="1.500"/><circle cx="46.700" cy="21.300" r="1.500"/><circle cx="66.700" cy="21.300" r="1.500"/><circle cx="80.800" cy="21.600" r="1.200"/></g></svg>';
 
   function sortedTrips() {
     const list = trips.map((t, i) => ({ t, i, d: pos ? distance(pos, t.from) : null }));
@@ -321,7 +339,7 @@
       // Mini-Bus: fährt in den letzten 10 Minuten zur Haltestelle
       const p = 1 - Math.max(0, Math.min(1, c.diff / 600000));
       bus.style.setProperty('--h', lineHue(d.line));
-      bus.style.left = `calc(${(p * 100).toFixed(1)}% - ${(p * 34).toFixed(1)}px)`;
+      bus.style.left = `calc(${(p * 100).toFixed(1)}% - ${(p * 86).toFixed(1)}px)`;
       node.classList.toggle('arrived', c.cls === 'now');
       if (c.cls === 'now' && !streaked.has(d.key) && c.diff > -15000) { streaked.add(d.key); if (window.Scene) Scene.departure(lineHue(d.line)); }
     });

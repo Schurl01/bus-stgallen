@@ -423,18 +423,18 @@ h1 {
 .trip-msg { margin: 0; font-size: 14.5px; color: var(--text-2); line-height: 1.4; }
 
 /* Mini-Bus fährt zur Haltestelle */
-.track { position: relative; height: 22px; margin-top: 8px; }
-.track-line { position: absolute; left: 0; right: 9px; top: 15px; height: 3px; border-radius: 2px; background: var(--inset-bg); }
+.track { position: relative; height: 28px; margin-top: 8px; }
+.track-line { position: absolute; left: 0; right: 9px; top: 23px; height: 3px; border-radius: 2px; background: var(--inset-bg); }
 .track-line::after {
   content: ""; position: absolute; inset: 0; border-radius: 2px; opacity: .5;
   background: repeating-linear-gradient(90deg, var(--text-3) 0 6px, transparent 6px 14px);
 }
 .track-stop {
-  position: absolute; right: 0; top: 9px; width: 14px; height: 14px; border-radius: 50%;
+  position: absolute; right: 0; top: 17px; width: 14px; height: 14px; border-radius: 50%;
   background: var(--chip-active); border: 3px solid var(--early);
 }
-.mini-bus { position: absolute; top: 0; left: 0; width: 34px; height: 21px; transition: left 1s linear; }
-.mini-bus svg { width: 34px; height: 21px; display: block; stroke: none; filter: drop-shadow(0 2px 3px rgba(20,30,60,.25)); }
+.mini-bus { position: absolute; top: 0; left: 0; width: 86px; height: 25.400px; transition: left 1s linear; }
+.mini-bus svg { width: 86px; height: 25.400px; display: block; stroke: none; filter: drop-shadow(0 2px 3px rgba(20,30,60,.25)); }
 .trip.idle .mini-bus { opacity: 0; }
 .trip.arrived .mini-bus { animation: hop 0.7s ease-in-out infinite; }
 .trip.arrived .track-stop { border-color: var(--ok); }
